@@ -6,6 +6,9 @@ dist/
 *.pem
 *.key
 phase1/shell/
+phase1/*.png
+playwright-report/
+test-results/
 Private-KP/
 scripts/chapters*
 scripts/between.html
