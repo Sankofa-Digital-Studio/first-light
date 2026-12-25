@@ -1,11 +1,40 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>First Light | Owner lab</title>
 <style>
-body{margin:auto;max-width:1120px;padding:5vw;background:#110f19;color:#faf4ee;font:17px/1.55 system-ui}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px;margin:32px 0}article{background:#231f2d;padding:clamp(20px,3vw,40px);border:1px solid #ffffff24;border-radius:26px}article:first-child{background:radial-gradient(ellipse at top right,#813e51,transparent 75%),#271e2c}h1{font:normal clamp(36px,6vw,72px) Georgia;margin:24px 0}small{color:#ffbea4;letter-spacing:.15em}p,li{color:#d1cbd9}select,button{border-radius:40px;padding:14px 19px;background:#ffc0a6;color:#261824;border:none;font:bold 14px system-ui;cursor:pointer;margin:5px}button:disabled{opacity:.4}ul{max-height:200px;overflow:auto;padding-left:18px}#stop,#block{background:#57273c;color:white}
-</style><small>FIRST LIGHT &nbsp; / &nbsp; OWNER LAB</small><h1>Command Centre</h1><p>Local simulation · Synthetic data only · Device decisions saved locally · Reset to clear</p>
-<main><article><small>01 / DEVICE TRUST</small><p><select aria-label="Device profile" id=platform><option>Android</option><option>iPhone</option><option>Windows</option></select></p><h2 id=status></h2><p>Simulate identity checks before approving the installation.</p><button id=key>Passkey</button><button id=pin>Authenticator</button><br><button id=approve>Approve</button><button id=block>Block</button></article>
-<article><small>02 / PRISMVIEW</small><h2 id=view aria-live=polite></h2><p>Private sample only. Native verification unavailable. Sacred stays locked.</p><button id=offline>Disconnect</button><button id=advance>Advance 24 hours</button><p id=lease></p><button id=publish>Publish sample</button></article>
-<article><small>03 / RECOVERY</small><h2>Encrypted kit</h2><p>Test a disposable memory and generated passphrase locally.</p><button id=test>Run recovery test</button><p role=status id=result></p></article>
-<article><small>04 / SESSION AUDIT</small><ul id=log></ul></article></main><button id=reset>Reset demo</button><button id=stop>Simulate shutdown</button>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:auto;max-width:1120px;padding:clamp(20px,5vw,56px);background:#00191c;background-image:radial-gradient(ellipse at top right,#0c3c42 0%,#00191c 62%);color:#f7fbfb;color-scheme:dark;font:16px/1.55 system-ui,-apple-system,sans-serif;min-height:100vh}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin:28px 0}
+@media(min-width:760px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+article{background:#06252a;padding:clamp(18px,3vw,34px);border:1px solid #ffffff24;border-radius:22px;display:flex;flex-direction:column;gap:10px}
+article:first-child{background:radial-gradient(ellipse at top right,#644a1c 0%,transparent 72%),#08292f}
+h1{font:300 clamp(32px,6vw,64px)/1.08 Georgia,serif;letter-spacing:-.025em;margin:14px 0 8px}
+h2{font:400 clamp(22px,3.2vw,28px)/1.2 Georgia,serif;margin:4px 0;color:#fff7e0}
+small{color:#ffe294;letter-spacing:.14em;font-size:12px}
+p,li{color:#c4dbdb;margin:0}
+label{display:block;font-size:13px;color:#ffe294;margin-bottom:6px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+select,button{min-height:44px;border-radius:999px;padding:10px 18px;font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer;border:1px solid transparent}
+select{background:#0b343a;color:#f7fbfb;border-color:#ffffff38;width:100%;max-width:240px}
+button{background:#ffe294;color:#0e1e21}
+button:hover:not(:disabled){background:#ffcf6e}
+button:disabled{opacity:.42;cursor:not-allowed}
+#stop,#block{background:#5c262b;color:#ffffff;border-color:#f28b8266}
+#stop:hover:not(:disabled),#block:hover:not(:disabled){background:#762f36}
+#reset{background:#ffffff14;color:#f7fbfb;border-color:#ffffff33}
+#reset:hover:not(:disabled){background:#ffffff24}
+:focus-visible{outline:2px solid #ffe294;outline-offset:3px}
+ul{max-height:210px;overflow:auto;padding-left:18px;margin:4px 0;font-size:14px}
+li{margin-bottom:4px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+@media(forced-colors:active){article,button,select{border:1px solid CanvasText}}
+</style>
+<header><small>FIRST LIGHT &nbsp; / &nbsp; OWNER LAB</small><h1>Command Centre</h1><p>Local simulation · Synthetic data only · Device decisions saved locally · Reset to clear</p></header>
+<main>
+<article><small>01 / DEVICE TRUST</small><div><label for=platform>Device profile</label><select id=platform><option>Android</option><option>iPhone</option><option>Windows</option></select></div><h2 id=status aria-live=polite></h2><p>Simulate identity checks before approving the installation.</p><div class=actions><button id=key>Passkey</button><button id=pin>Authenticator</button></div><div class=actions><button id=approve>Approve</button><button id=block>Block</button></div></article>
+<article><small>02 / PRISMVIEW</small><h2 id=view aria-live=polite></h2><p>Private sample only. Native verification unavailable. Sacred stays locked.</p><div class=actions><button id=offline>Disconnect</button><button id=advance>Advance 24 hours</button></div><p id=lease></p><div class=actions><button id=publish>Publish sample</button></div></article>
+<article><small>03 / RECOVERY</small><h2>Encrypted kit</h2><p>Test a disposable memory and generated passphrase locally.</p><div class=actions><button id=test>Run recovery test</button></div><p role=status id=result></p></article>
+<article><small>04 / SESSION AUDIT</small><ul id=log aria-label="Session audit events"></ul></article>
+</main>
+<footer class=foot><button id=reset>Reset demo</button><button id=stop>Simulate shutdown</button></footer>
 <script>
 const el=id=>document.getElementById(id)
 let device,live,stage,grant,offline=false,age=0,lease=false

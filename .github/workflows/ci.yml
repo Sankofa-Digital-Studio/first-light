@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev, preview]
+  pull_request:
+    branches: [main, dev, preview]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify mobile runtime integrity
+        run: npm run check:runtime
+
+      - name: Build production PWA and verify Owner Lab parity
+        run: npm run build
+
+      - name: Run unit tests and Owner Lab isolation suite
+        run: npm test
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Owner Lab browser & virtual WebAuthn checks
+        run: node phase1/emulate.cjs
+
+      - name: Run Playwright E2E and responsive suite
+        run: npm run test:e2e
