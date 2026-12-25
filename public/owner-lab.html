@@ -1,0 +1,75 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>First Light | Owner lab</title>
+<style>
+body{margin:auto;max-width:1120px;padding:5vw;background:#110f19;color:#faf4ee;font:17px/1.55 system-ui}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px;margin:32px 0}article{background:#231f2d;padding:clamp(20px,3vw,40px);border:1px solid #ffffff24;border-radius:26px}article:first-child{background:radial-gradient(ellipse at top right,#813e51,transparent 75%),#271e2c}h1{font:normal clamp(36px,6vw,72px) Georgia;margin:24px 0}small{color:#ffbea4;letter-spacing:.15em}p,li{color:#d1cbd9}select,button{border-radius:40px;padding:14px 19px;background:#ffc0a6;color:#261824;border:none;font:bold 14px system-ui;cursor:pointer;margin:5px}button:disabled{opacity:.4}ul{max-height:200px;overflow:auto;padding-left:18px}#stop,#block{background:#57273c;color:white}
+</style><small>FIRST LIGHT &nbsp; / &nbsp; OWNER LAB</small><h1>Command Centre</h1><p>Local simulation · Synthetic data only · Device decisions saved locally · Reset to clear</p>
+<main><article><small>01 / DEVICE TRUST</small><p><select aria-label="Device profile" id=platform><option>Android</option><option>iPhone</option><option>Windows</option></select></p><h2 id=status></h2><p>Simulate identity checks before approving the installation.</p><button id=key>Passkey</button><button id=pin>Authenticator</button><br><button id=approve>Approve</button><button id=block>Block</button></article>
+<article><small>02 / PRISMVIEW</small><h2 id=view aria-live=polite></h2><p>Private sample only. Native verification unavailable. Sacred stays locked.</p><button id=offline>Disconnect</button><button id=advance>Advance 24 hours</button><p id=lease></p><button id=publish>Publish sample</button></article>
+<article><small>03 / RECOVERY</small><h2>Encrypted kit</h2><p>Test a disposable memory and generated passphrase locally.</p><button id=test>Run recovery test</button><p role=status id=result></p></article>
+<article><small>04 / SESSION AUDIT</small><ul id=log></ul></article></main><button id=reset>Reset demo</button><button id=stop>Simulate shutdown</button>
+<script>
+const el=id=>document.getElementById(id)
+let device,live,stage,grant,offline=false,age=0,lease=false
+const records=JSON.parse(localStorage.getItem('fl-demo-v1')||'{}')
+function loadDevice(){
+ device=records[el('platform').value]||'Pending'
+ stage=0;grant=false;offline=false;lease=false;age=0
+ draw('Profile selected')
+}
+el('platform').onchange=loadDevice
+el('offline').onclick=()=>{if(!offline){lease=grant&&stage===2&&device==='Approved';age=0}offline=!offline;draw(offline?'Disconnected':'Online')}
+el('advance').onclick=()=>{age+=24;draw('Clock advanced')}
+
+function draw(event){
+ records[el('platform').value]=device
+ localStorage.setItem('fl-demo-v1',JSON.stringify(records))
+ localStorage.setItem('fl-stop',live?'0':'1')
+ el('offline').disabled=!live
+ el('offline').textContent=offline?'Reconnect':'Disconnect'
+ el('advance').disabled=!offline||!live
+ el('lease').textContent=offline?'Offline · '+age+' h since last check':'Online · Policy current'
+
+el('status').textContent=live?device+' · '+stage+'/2 checks':'Shutdown'
+el('key').disabled=!live||stage!==0||device==='Blocked'
+el('pin').disabled=!live||stage!==1
+el('approve').disabled=!live||stage!==2||device!=='Pending'
+el('block').disabled=!live||device==='Blocked'
+el('publish').disabled=!live||device!=='Approved'||stage!==2
+el('publish').textContent=grant?'Withdraw':'Publish sample'
+el('view').textContent=live&&(!offline||lease&&age<24)&&stage===2&&device==='Approved'&&grant?'Sample visible':'Access denied'
+el('stop').disabled=!live
+ if(offline)for(const id of ['key','pin','approve','publish'])el(id).disabled=true
+let li=document.createElement('li');li.textContent=new Date().toLocaleTimeString()+' · '+event;el('log').prepend(li)
+}
+function reset(){for(const k in records)delete records[k];offline=false;age=0;lease=false;live=true;stage=0;grant=false;device='Pending';el('log').replaceChildren();draw('Sample installation')}
+el('reset').onclick=reset
+el('key').onclick=()=>{stage=1;draw('Simulated passkey')}
+el('pin').onclick=()=>{stage=2;draw('Simulated authenticator')}
+el('approve').onclick=()=>{device='Approved';draw(device)}
+el('block').onclick=()=>{device='Blocked';stage=0;draw(device)}
+el('publish').onclick=()=>{grant=!grant;draw(grant?'Published':'Withdrawn')}
+el('stop').onclick=()=>{live=false;for(const k in records)delete records[k];device='Pending';draw('Shutdown')}
+live=localStorage.getItem("fl-stop")!=="1";loadDevice()
+const subtle=crypto.subtle,random=n=>crypto.getRandomValues(new Uint8Array(n)),encode=s=>new TextEncoder().encode(s)
+async function derive(pass,salt){
+const k=await subtle.importKey('raw',encode(pass),'PBKDF2',false,['deriveKey'])
+return subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['wrapKey','unwrapKey'])
+}
+async function trial(){
+const pass=random(32).join('-'),salt=random(16),a={name:'AES-GCM',iv:random(12)},b={name:'AES-GCM',iv:random(12)}
+const k=await subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt'])
+const data=await subtle.encrypt(a,k,encode('Sample'))
+const kit=await subtle.wrapKey('raw',k,await derive(pass,salt),b)
+async function restore(p,w){
+const key=await subtle.unwrapKey('raw',w,await derive(p,salt),b,'AES-GCM',false,['decrypt'])
+return new TextDecoder().decode(await subtle.decrypt(a,key,data))
+}
+if(await restore(pass,kit)!=='Sample')throw Error()
+async function reject(p,w){try{await restore(p,w)}catch(e){if(e.name==='OperationError')return;throw e}throw Error()}
+await reject('wrong',kit)
+await reject(pass,random(kit.byteLength))
+new Uint8Array(data)[0]^=1
+await reject(pass,kit)
+return 'Restored · Wrong passphrase, invalid kit and altered data rejected'
+}
+el('test').onclick=async()=>{el('test').disabled=true;el('result').textContent='Testing…';try{el('result').textContent=await trial();draw('Recovery passed')}catch{el('result').textContent='Failed. Check Web Crypto support.'}finally{el('test').disabled=false}}
+</script></html>

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env*
+.vercel/
+*.zip
+*.pem
+*.key
+phase1/shell/
+Private-KP/
+scripts/chapters*
+scripts/between.html
+scripts/preview-private.mjs
+scripts/portable.mjs
